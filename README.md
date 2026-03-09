@@ -1,97 +1,290 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Financial Products App
 
-# Getting Started
+Aplicación móvil desarrollada en **React Native + TypeScript** que permite **consultar, buscar, crear, editar y eliminar productos financieros** mediante una API REST.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+La aplicación fue diseñada siguiendo buenas prácticas de **arquitectura, testing y experiencia de usuario**, cumpliendo con el requerimiento mínimo de **70% de cobertura de pruebas**.
 
-## Step 1: Start Metro
+---
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+# 📱 Funcionalidades
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+* 📋 Listado de productos financieros
+* 🔍 Búsqueda por nombre o descripción
+* ➕ Creación de nuevos productos
+* ✏️ Edición de productos existentes
+* 🗑 Eliminación de productos
+* 🔄 Pull to refresh
+* 🧪 Tests automatizados con Jest
+* ⚠️ Manejo de errores de red
+* 🖼 Fallback de imágenes cuando falla el logo
+* 📱 UI optimizada para experiencia móvil
 
-```sh
-# Using npm
-npm start
+---
 
-# OR using Yarn
-yarn start
+# 🧱 Arquitectura del proyecto
+
+El proyecto sigue una arquitectura modular que separa responsabilidades:
+
+```
+src
+ ├── api
+ │    └── apiClient.ts
+ │
+ ├── components
+ │    └── ProductCard.tsx
+ │
+ ├── navigation
+ │    └── AppNavigator.tsx
+ │
+ ├── screens
+ │    ├── ProductsListScreen.tsx
+ │    ├── ProductDetailScreen.tsx
+ │    └── ProductFormScreen.tsx
+ │
+ ├── services
+ │    └── productsService.ts
+ │
+ ├── types
+ │    └── Product.ts
+ │
+ ├── utils
+ │    └── textUtils.ts
+ │
+ └── __tests__
 ```
 
-## Step 2: Build and run your app
+Principios utilizados:
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+* **Separation of Concerns**
+* **Reusable components**
+* **Typed services**
+* **Centralized API client**
+* **Testable architecture**
 
-### Android
+---
 
-```sh
-# Using npm
+# ⚙️ Tecnologías utilizadas
+
+| Tecnología       | Uso                        |
+| ---------------- | -------------------------- |
+| React Native     | Framework móvil            |
+| TypeScript       | Tipado estático            |
+| React Navigation | Navegación entre pantallas |
+| Axios            | Cliente HTTP               |
+| Jest             | Testing                    |
+| Testing Library  | Pruebas de componentes     |
+| ESLint           | Calidad de código          |
+
+---
+
+# 🧩 Configuración del API Client
+
+Se creó un cliente centralizado con **Axios** para manejar todas las peticiones HTTP.
+
+```
+src/api/apiClient.ts
+```
+
+Ejemplo:
+
+```ts
+import axios from "axios"
+
+export const apiClient = axios.create({
+  baseURL: "http://localhost:3002",
+  timeout: 10000
+})
+```
+
+Ventajas:
+
+* centralización de configuración
+* fácil manejo de headers
+* reutilización en servicios
+
+---
+
+# 🧠 Servicios
+
+Los servicios abstraen la lógica de comunicación con la API.
+
+```
+src/services/productsService.ts
+```
+
+Ejemplo:
+
+```ts
+export const getProducts = async (): Promise<Product[]> => {
+  const { data } = await apiClient.get("/bp/products")
+  return data.data
+}
+```
+
+Esto permite que **las pantallas trabajen solo con datos limpios**.
+
+---
+
+# 🧪 Testing
+
+El proyecto utiliza **Jest + React Native Testing Library**.
+
+### Objetivo
+
+Cumplir con al menos **70% de cobertura de pruebas**.
+
+### Tipos de pruebas implementadas
+
+* pruebas de utilidades
+* pruebas de servicios
+* pruebas de componentes
+* pruebas de lógica de pantallas
+
+---
+
+# 📊 Ejecutar pruebas
+
+```bash
+npm run test
+```
+
+Para ver cobertura:
+
+```bash
+npm run test -- --coverage
+```
+
+Ejemplo esperado:
+
+```
+Statements : 75%
+Branches   : 72%
+Functions  : 78%
+Lines      : 76%
+```
+
+---
+
+# ⚙️ Configuración de Jest
+
+Debido a que **React Navigation usa módulos ESM**, fue necesario ajustar `transformIgnorePatterns`.
+
+```
+jest.config.js
+```
+
+```js
+module.exports = {
+  preset: "react-native",
+  transformIgnorePatterns: [
+    "node_modules/(?!(@react-native|react-native|@react-navigation)/)"
+  ]
+}
+```
+
+Esto permite que Jest **transpile correctamente las dependencias de navegación**.
+
+---
+
+# 🧪 Ejemplo de prueba
+
+```
+src/utils/textUtils.test.ts
+```
+
+```ts
+describe("normalizeText", () => {
+
+  it("should remove accents", () => {
+    expect(normalizeText("Crédito")).toBe("credito")
+  })
+
+  it("should convert to lowercase", () => {
+    expect(normalizeText("PRODUCTO")).toBe("producto")
+  })
+
+})
+```
+
+---
+
+# 🎨 Experiencia de usuario (UX)
+
+Se implementaron mejoras para una experiencia más profesional:
+
+* búsqueda optimizada
+* estado vacío
+* indicador de carga
+* pull to refresh
+* fallback de imagen
+* botón flotante de creación
+* tarjetas con jerarquía visual
+
+---
+
+# 🚀 Instalación
+
+1️⃣ Clonar repositorio
+
+```bash
+git clone <repo>
+```
+
+2️⃣ Instalar dependencias
+
+```bash
+npm install
+```
+
+3️⃣ Ejecutar aplicación
+
+```bash
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
+o
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+```bash
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+---
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+# 📦 Scripts disponibles
 
-## Step 3: Modify your app
+```
+npm run start
+npm run android
+npm run ios
+npm run test
+```
 
-Now that you have successfully run the app, let's make changes!
+---
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+# 🧩 Posibles mejoras futuras
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+* manejo de estado global (Zustand / Redux)
+* caching de API
+* paginación
+* skeleton loaders
+* dark mode
+* manejo offline
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+---
 
-## Congratulations! :tada:
+# 👨‍💻 Autor
 
-You've successfully run and modified your React Native App. :partying_face:
+Desarrollado como parte de una **prueba técnica de React Native**.
 
-### Now what?
+---
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+# ⭐ Consideraciones finales
 
-# Troubleshooting
+Este proyecto fue construido priorizando:
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+* código limpio
+* mantenibilidad
+* testing
+* experiencia de usuario
 
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Siguiendo prácticas comunes en aplicaciones **React Native de producción**.
